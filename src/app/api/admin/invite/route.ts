@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
             <h2 style="margin: 0; letter-spacing: 1px;">MEDWEB EVENTS</h2>
           </div>
           
-          <img class="hero-img" src="https://images.unsplash.com/photo-1551076805-e18690c5e561?auto=format&fit=crop&q=80&w=800" alt="Healthcare Conference" />
+          <img class="hero-img" src="https://images.unsplash.com/photo-1551076805-e18690c5e561?w=800" alt="Healthcare Conference" />
           
           <div class="content">
             <div class="invite-box">
