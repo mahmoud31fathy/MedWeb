@@ -11,10 +11,15 @@ export async function GET() {
     console.log(`[CRON] Checking talks. Current server time: ${now.toISOString()}`);
     console.log(`[CRON] Looking for talks starting between now and: ${thirtyMinutesFromNow.toISOString()}`);
 
-    // Find talks that start within the next 30 minutes and haven't been notified
+    // Find talks that start within the next 30 minutes and haven't had ALL reminders sent
     const upcomingTalks = await prisma.talk.findMany({
       where: {
-        notified: false,
+        OR: [
+          { notified30m: false },
+          { notified15m: false },
+          { notified5m: false },
+          { notified0m: false },
+        ],
         startTime: {
           gte: new Date(now.getTime() - 5 * 60000), // Include talks that just started (5 min grace)
           lte: thirtyMinutesFromNow,
@@ -58,6 +63,28 @@ export async function GET() {
       // Calculate dynamic time difference
       const diffMs = new Date(talk.startTime).getTime() - now.getTime();
       const diffMins = Math.round(diffMs / 60000);
+      
+      let shouldNotify = false;
+      let updateData: any = {};
+
+      if (diffMins <= 30 && diffMins > 15 && !talk.notified30m) {
+        shouldNotify = true;
+        updateData = { notified30m: true };
+      } else if (diffMins <= 15 && diffMins > 5 && !talk.notified15m) {
+        shouldNotify = true;
+        updateData = { notified15m: true, notified30m: true }; // catch up previous
+      } else if (diffMins <= 5 && diffMins > 0 && !talk.notified5m) {
+        shouldNotify = true;
+        updateData = { notified5m: true, notified15m: true, notified30m: true };
+      } else if (diffMins <= 0 && diffMins >= -5 && !talk.notified0m) {
+        shouldNotify = true;
+        updateData = { notified0m: true, notified5m: true, notified15m: true, notified30m: true };
+      }
+
+      if (!shouldNotify) {
+        continue;
+      }
+
       const timeText = diffMins <= 0 ? 'Starting Now!' : `Starting in ${diffMins} Minutes!`;
 
       // Create email HTML template
@@ -139,10 +166,10 @@ export async function GET() {
 
       totalSent += attendees.length;
 
-      // Mark as notified
+      // Mark the specific reminder as sent
       await prisma.talk.update({
         where: { id: talk.id },
-        data: { notified: true },
+        data: updateData,
       });
     }
 

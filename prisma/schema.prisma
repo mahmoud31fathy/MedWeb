@@ -38,6 +38,10 @@ model Talk {
   startTime   DateTime
   imageUrl    String?
   notified    Boolean  @default(false)
+  notified30m Boolean  @default(false)
+  notified15m Boolean  @default(false)
+  notified5m  Boolean  @default(false)
+  notified0m  Boolean  @default(false)
   createdAt   DateTime @default(now())
 }
 
