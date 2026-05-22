@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import QRCode from 'qrcode';
 import nodemailer from 'nodemailer';
+import fs from 'fs';
+import path from 'path';
 
 export async function POST(req: NextRequest) {
   try {
@@ -67,7 +69,7 @@ export async function POST(req: NextRequest) {
           </div>
           
           <!-- Medical Theme Hero Image -->
-          <img class="hero-img" src="https://images.unsplash.com/photo-1551076805-e18690c5e561?w=800" alt="Healthcare Conference" />
+          <img class="hero-img" src="cid:banner" alt="Healthcare Conference" />
           
           <div class="content">
             <h1>Hello ${name},</h1>
@@ -97,19 +99,39 @@ export async function POST(req: NextRequest) {
       </html>
       `;
 
+      // Read local banner image if it exists
+      let bannerAttachment = null;
+      try {
+        const bannerPath = path.join(process.cwd(), 'public', 'banner.jpg');
+        const bannerData = fs.readFileSync(bannerPath);
+        bannerAttachment = {
+          filename: 'banner.jpg',
+          content: bannerData,
+          cid: 'banner'
+        };
+      } catch (e) {
+        console.warn('Banner image not found at public/banner.jpg, email will send with broken banner image until it is added.');
+      }
+
+      const attachments = [
+        {
+          filename: 'ticket-qrcode.png',
+          content: base64Data,
+          encoding: 'base64',
+          cid: 'qrcode' // This allows the image to be embedded cleanly in Gmail/Outlook
+        }
+      ];
+
+      if (bannerAttachment) {
+        attachments.push(bannerAttachment);
+      }
+
       await transporter.sendMail({
         from: '"MedWeb Registration" <' + process.env.EMAIL_USER + '>',
         to: email,
         subject: 'Confirmed: Your Healthcare Summit Ticket',
         html: emailHtml,
-        attachments: [
-          {
-            filename: 'ticket-qrcode.png',
-            content: base64Data,
-            encoding: 'base64',
-            cid: 'qrcode' // This allows the image to be embedded cleanly in Gmail/Outlook
-          }
-        ]
+        attachments: attachments
       });
     } else {
       console.warn('Email credentials not set. Email not sent.');

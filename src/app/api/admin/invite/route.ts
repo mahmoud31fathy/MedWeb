@@ -4,6 +4,8 @@ import QRCode from 'qrcode';
 import nodemailer from 'nodemailer';
 import { verifyAuth } from '@/lib/auth';
 import { logActivity } from '@/lib/logger';
+import fs from 'fs';
+import path from 'path';
 
 export async function POST(req: NextRequest) {
   try {
@@ -76,7 +78,7 @@ export async function POST(req: NextRequest) {
             <h2 style="margin: 0; letter-spacing: 1px;">MEDWEB EVENTS</h2>
           </div>
           
-          <img class="hero-img" src="https://images.unsplash.com/photo-1551076805-e18690c5e561?w=800" alt="Healthcare Conference" />
+          <img class="hero-img" src="cid:banner" alt="Healthcare Conference" />
           
           <div class="content">
             <div class="invite-box">
@@ -108,19 +110,39 @@ export async function POST(req: NextRequest) {
       </html>
       `;
 
+      // Read local banner image if it exists
+      let bannerAttachment = null;
+      try {
+        const bannerPath = path.join(process.cwd(), 'public', 'banner.jpg');
+        const bannerData = fs.readFileSync(bannerPath);
+        bannerAttachment = {
+          filename: 'banner.jpg',
+          content: bannerData,
+          cid: 'banner'
+        };
+      } catch (e) {
+        console.warn('Banner image not found at public/banner.jpg, email will send with broken banner image until it is added.');
+      }
+
+      const attachments = [
+        {
+          filename: 'invite-pass.png',
+          content: base64Data,
+          encoding: 'base64',
+          cid: 'qrcode'
+        }
+      ];
+
+      if (bannerAttachment) {
+        attachments.push(bannerAttachment);
+      }
+
       await transporter.sendMail({
         from: '"MedWeb Events" <' + process.env.EMAIL_USER + '>',
         to: email,
         subject: `Exclusive Invitation: Healthcare Summit (Invited by ${admin.name})`,
         html: emailHtml,
-        attachments: [
-          {
-            filename: 'invite-pass.png',
-            content: base64Data,
-            encoding: 'base64',
-            cid: 'qrcode'
-          }
-        ]
+        attachments: attachments
       });
     }
 
