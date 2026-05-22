@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
         console.warn('Banner image not found at public/banner.jpg, email will send with broken banner image until it is added.');
       }
 
-      const attachments = [
+      const attachments: any[] = [
         {
           filename: 'ticket-qrcode.png',
           content: base64Data,
