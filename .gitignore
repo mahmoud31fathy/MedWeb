@@ -46,4 +46,3 @@ next-env.d.ts
 dev.db
 /scratch/
 *.txt
-seed.js

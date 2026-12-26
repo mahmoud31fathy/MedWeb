@@ -2,8 +2,12 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
-const secretKey = process.env.JWT_SECRET || 'secret123';
-const key = new TextEncoder().encode(secretKey);
+// Read lazily so a missing secret stops sign-in instead of falling back to a known value.
+function getKey() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET is not set');
+  return new TextEncoder().encode(secret);
+}
 
 
 export async function encrypt(payload: any) {
@@ -11,11 +15,11 @@ export async function encrypt(payload: any) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1d')
-    .sign(key);
+    .sign(getKey());
 }
 
 export async function decrypt(input: string): Promise<any> {
-  const { payload } = await jwtVerify(input, key, {
+  const { payload } = await jwtVerify(input, getKey(), {
     algorithms: ['HS256'],
   });
   return payload;
@@ -44,6 +48,8 @@ export async function updateSession(request: NextRequest) {
     name: 'session',
     value: await encrypt(parsed),
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
     expires: parsed.expires,
   });
   return res;

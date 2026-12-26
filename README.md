@@ -1,58 +1,75 @@
-# MedWeb Event Management System
+# MedWeb: Medical Event Management System
 
-A premium, full-stack medical event management application built with Next.js, Prisma, and Supabase.
+A web app for running a medical event: attendees register and receive a QR pass by email, and staff check them in and manage the schedule from an admin dashboard.
 
-## 🚀 Features
+## Features
 
-- **Admin Dashboard**: Real-time stats and attendee management.
-- **QR Code Check-in**: Secure scanning system for medical event entry.
-- **Admin Management**: Role-based access control (Super Admin vs. Subadmins).
-- **Automated Reminders**: Cron jobs for talk reminders and schedule updates.
-- **Responsive Design**: Modern, glassmorphism UI tailored for medical professionals.
+- **Registration:** attendees sign up and get a unique QR code by email.
+- **QR check-in:** staff scan passes with the device camera.
+- **Admin dashboard:** event stats, registrations with date filters, and an activity log.
+- **Admin accounts:** a Super Admin can add and remove other admins.
+- **Talk schedule:** talks can be added, removed and announced by email.
+- **Reminders:** a scheduled endpoint emails checked-in attendees 30, 15, 5 and 0 minutes before a talk.
+- **Light and dark themes.**
 
-## 🛠️ Technology Stack
+## Tech stack
 
-- **Framework**: Next.js 15+ (App Router)
-- **Database**: PostgreSQL (via Supabase)
-- **ORM**: Prisma
-- **Auth**: JWT-based session management
-- **Styling**: Vanilla CSS with modern design tokens
-- **Icons**: Lucide React
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Database | PostgreSQL on Supabase, with Prisma |
+| Authentication | JWT sessions in HTTP-only cookies (`jose`), passwords hashed with `bcryptjs` |
+| Email and QR | Nodemailer, `qrcode`, `html5-qrcode` |
+| Styling | CSS, Lucide icons |
 
-## 📦 Getting Started
+## Project structure
 
-### 1. Install Dependencies
-```bash
-npm install
+```
+prisma/schema.prisma    Attendee, Admin, Talk and ActivityLog models
+prisma/seed.js          Creates the first Super Admin
+src/app/page.tsx        Public registration page
+src/app/admin/          Dashboard, scanner, talks, registrations, logs
+src/app/api/            REST endpoints
+src/lib/                Auth, Prisma client, activity logger
 ```
 
-### 2. Environment Setup
-Create a `.env` file with the following:
-```env
-DATABASE_URL="your_postgresql_url"
-DIRECT_URL="your_direct_postgresql_url"
-EMAIL_USER="your_gmail@gmail.com"
-EMAIL_PASS="your_gmail_app_password"
-JWT_SECRET="your_secure_secret"
-```
+## Technical decisions
 
-### 3. Database Initialization
-```bash
-npx prisma db push
-npm run prisma:seed
-```
+- **Session check in each admin endpoint.** Endpoints that change data verify the signed session on the server, so hiding a button in the UI is never the only protection.
+- **No default secret.** Sign-in fails if `JWT_SECRET` is missing, instead of using a known value.
+- **Activity log.** Admin actions are saved with the admin's name, so changes can be traced.
 
-### 4. Run Development Server
-```bash
-npm run dev
-```
+## Getting started
 
-## 🔐 Administrative Access
+1. Install the dependencies:
 
-To initialize or update the Super Admin account, modify the credentials in `prisma/seed.js` and run:
-```bash
-npx prisma db seed
-```
+   ```bash
+   npm install
+   ```
 
-## 📄 License
-This project is private and intended for MedWeb internal use.
+2. Create a `.env` file:
+
+   ```env
+   DATABASE_URL="your_postgresql_url"
+   DIRECT_URL="your_direct_postgresql_url"
+   JWT_SECRET="a_long_random_value"
+   EMAIL_USER="your_gmail_address"
+   EMAIL_PASS="your_gmail_app_password"
+   ```
+
+   You can generate a secret with `openssl rand -base64 48`.
+
+3. Create the tables and the first admin:
+
+   ```bash
+   npx prisma db push
+   ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="a_strong_password" npx prisma db seed
+   ```
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open http://localhost:3000, or http://localhost:3000/admin/login for the dashboard.

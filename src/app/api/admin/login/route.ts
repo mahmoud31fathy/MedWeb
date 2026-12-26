@@ -23,7 +23,12 @@ export async function POST(req: NextRequest) {
     const session = await encrypt({ id: admin.id, email: admin.email, name: admin.name, role: admin.role, expires });
     
     const cookieStore = await cookies();
-    cookieStore.set('session', session, { expires, httpOnly: true });
+    cookieStore.set('session', session, {
+      expires,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
     
     return NextResponse.json({ success: true, role: admin.role });
   } catch (error: any) {
