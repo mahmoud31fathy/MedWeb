@@ -86,6 +86,7 @@ export async function POST(req: NextRequest) {
               <!-- The src uses the CID to properly embed the image instead of a raw base64 string -->
               <img class="qr-code" src="cid:qrcode" alt="Your unique QR Code" />
               <p style="margin-bottom: 0; font-size: 14px; color: #6b7280; margin-top: 15px;">Please present this QR code at the entrance for expedited check-in.</p>
+              <p style="margin-bottom: 0; font-size: 14px; color: #6b7280; margin-top: 8px;">Event staff will scan it to check you in. It is a ticket, not a link, so it does not open a page on your phone.</p>
             </div>
             
             <p>If you have any questions, feel free to contact our support desk.</p>

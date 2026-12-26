@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import nodemailer from 'nodemailer';
+import { formatEventTime } from '@/lib/time';
 import { getSession } from '@/lib/auth';
 
 export async function POST(
@@ -103,7 +104,7 @@ export async function POST(
             <p style="margin: 0 0 10px 0; color: #111827;"><strong>Topic:</strong> ${talk.title}</p>
             <p style="margin: 0 0 10px 0; color: #111827;"><strong>Speaker:</strong> ${talk.speaker}</p>
             <p style="margin: 0 0 10px 0; color: #111827;"><strong>Location:</strong> ${talk.location}</p>
-            <p style="margin: 0; color: #111827;"><strong>Time:</strong> ${new Date(talk.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+            <p style="margin: 0; color: #111827;"><strong>Time:</strong> ${formatEventTime(talk.startTime)}</p>
           </div>
         </div>
 

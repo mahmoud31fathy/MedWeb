@@ -97,6 +97,7 @@ export async function POST(req: NextRequest) {
             <div class="qr-container">
               <p style="margin-top: 0; color: #0d9488; font-weight: bold; font-size: 18px;">Your Access Pass</p>
               <img class="qr-code" src="cid:qrcode" alt="Your unique QR Code" />
+              <p style="margin-bottom: 0; font-size: 14px; color: #6b7280; margin-top: 8px;">Event staff will scan it to check you in. It is a ticket, not a link, so it does not open a page on your phone.</p>
               <p style="margin-bottom: 0; font-size: 14px; color: #6b7280; margin-top: 15px;">Please show this pass at the VIP desk for check-in.</p>
             </div>
             
